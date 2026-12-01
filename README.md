@@ -15,6 +15,5 @@ A fictional, cinematic cyber operations interface and fake hacker simulator buil
 - HTML5 Canvas & Web Audio API (zero external dependencies)
 
 ## Author & Channel
-Made by DecodeTech 
+- **Made by DecodeTech** 
 - **YouTube:** https://youtube.com/@decodetech-6?si=2BIvna8Yi17fxctg
-- 

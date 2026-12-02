@@ -1,0 +1,2129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>HACKER TYPER PRO // NEXUS OS v9.4</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-void: #020605;
+      --bg-navy: #050c12;
+      --bg-panel: rgba(5, 14, 18, 0.86);
+      --green: #00ff66;
+      --green-dim: #00993d;
+      --green-glow: rgba(0, 255, 102, 0.35);
+      --cyan: #00f0ff;
+      --cyan-glow: rgba(0, 240, 255, 0.35);
+      --red: #ff2a4b;
+      --red-glow: rgba(255, 42, 75, 0.45);
+      --amber: #ffb800;
+      --border-color: rgba(0, 255, 102, 0.28);
+      --font-mono: 'JetBrains Mono', 'Courier New', monospace;
+      --font-display: 'Orbitron', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 50% 35%, #07161e 0%, var(--bg-navy) 55%, var(--bg-void) 100%);
+      color: var(--green);
+      font-family: var(--font-mono);
+      overflow-x: hidden;
+    }
+
+    @media (min-width: 1024px) {
+      html, body {
+        overflow: hidden;
+      }
+    }
+
+    /* CRT Scanlines & Vignette */
+    .crt-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9998;
+      background:
+        linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.28) 50%),
+        linear-gradient(90deg, rgba(255, 0, 0, 0.025), rgba(0, 255, 0, 0.015), rgba(0, 0, 255, 0.025));
+      background-size: 100% 3px, 6px 100%;
+    }
+
+    .vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9997;
+      box-shadow: inset 0 0 90px rgba(0, 0, 0, 0.85);
+    }
+
+    /* Red Alert & Glitch States */
+    body.red-alert {
+      animation: redFlash 0.35s infinite alternate;
+    }
+
+    body.red-alert .panel {
+      border-color: var(--red) !important;
+      box-shadow: 0 0 18px var(--red-glow), inset 0 0 12px rgba(255, 42, 75, 0.15) !important;
+    }
+
+    body.glitch-active {
+      animation: screenGlitch 0.18s steps(2) infinite;
+    }
+
+    @keyframes redFlash {
+      0% { background-color: #050c12; }
+      100% { background-color: #1f040a; }
+    }
+
+    @keyframes screenGlitch {
+      0% { transform: translate(0, 0) skew(0deg); filter: hue-rotate(0deg); }
+      25% { transform: translate(-3px, 1px) skew(-0.6deg); filter: hue-rotate(45deg); }
+      50% { transform: translate(3px, -1px) skew(0.6deg); filter: hue-rotate(-45deg); }
+      75% { transform: translate(-2px, -2px) skew(0.3deg); }
+      100% { transform: translate(0, 0) skew(0deg); }
+    }
+
+    /* ================= STARTUP SCREEN ================= */
+    #startup-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 9000;
+      background: radial-gradient(circle at center, #071921 0%, #020506 85%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      transition: opacity 0.55s ease, transform 0.55s ease;
+    }
+
+    #startup-screen.hidden-boot {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(1.04);
+    }
+
+    .boot-frame {
+      width: 100%;
+      max-width: 620px;
+      border: 1px solid rgba(0, 240, 255, 0.4);
+      background: rgba(3, 10, 14, 0.92);
+      box-shadow: 0 0 40px rgba(0, 240, 255, 0.15), inset 0 0 25px rgba(0, 255, 102, 0.08);
+      padding: 28px 24px;
+      position: relative;
+      border-radius: 6px;
+    }
+
+    .boot-frame::before, .boot-frame::after {
+      content: '';
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      border-color: var(--cyan);
+      border-style: solid;
+    }
+    .boot-frame::before { top: -2px; left: -2px; border-width: 2px 0 0 2px; }
+    .boot-frame::after { bottom: -2px; right: -2px; border-width: 0 2px 2px 0; }
+
+    .boot-badge {
+      font-size: 11px;
+      letter-spacing: 2px;
+      color: var(--cyan);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(0, 240, 255, 0.2);
+      padding-bottom: 8px;
+    }
+
+    .boot-title {
+      font-family: var(--font-display);
+      font-size: clamp(20px, 4.5vw, 30px);
+      font-weight: 900;
+      letter-spacing: 2.5px;
+      color: #fff;
+      text-shadow: 0 0 14px var(--cyan-glow), 0 0 28px var(--green-glow);
+      margin-bottom: 14px;
+      text-align: center;
+    }
+
+    .boot-ring-wrap {
+      display: flex;
+      justify-content: center;
+      margin: 14px 0;
+    }
+
+    .boot-ring {
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      border: 2px dashed var(--cyan);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      animation: spinSlow 9s linear infinite;
+      box-shadow: 0 0 20px rgba(0, 240, 255, 0.2);
+    }
+
+    .boot-ring-inner {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      border: 2px solid var(--green);
+      border-top-color: transparent;
+      animation: spinReverse 3s linear infinite;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .boot-ring-core {
+      width: 14px;
+      height: 14px;
+      background: var(--green);
+      border-radius: 50%;
+      box-shadow: 0 0 14px var(--green);
+      animation: pulseDot 1.2s ease-in-out infinite;
+    }
+
+    @keyframes spinSlow { to { transform: rotate(360deg); } }
+    @keyframes spinReverse { to { transform: rotate(-360deg); } }
+    @keyframes pulseDot { 0%, 100% { transform: scale(0.8); opacity: 0.7; } 50% { transform: scale(1.2); opacity: 1; } }
+
+    .boot-checks {
+      font-size: 12px;
+      line-height: 1.7;
+      color: #9be8c2;
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(0, 255, 102, 0.18);
+      padding: 12px;
+      border-radius: 4px;
+      margin-bottom: 18px;
+    }
+
+    .boot-checks span.ok { color: var(--green); font-weight: 700; float: right; }
+    .boot-checks span.cy { color: var(--cyan); font-weight: 700; float: right; }
+
+    #boot-progress-wrap {
+      display: none;
+      margin-bottom: 16px;
+    }
+
+    .boot-bar-bg {
+      width: 100%;
+      height: 8px;
+      background: #06141a;
+      border: 1px solid var(--cyan);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    #boot-bar-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--green), var(--cyan));
+      box-shadow: 0 0 12px var(--cyan);
+      transition: width 0.08s linear;
+    }
+
+    #start-system-btn {
+      width: 100%;
+      padding: 15px 20px;
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 3px;
+      color: #020806;
+      background: linear-gradient(90deg, var(--green) 0%, #39ff9e 50%, var(--cyan) 100%);
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      box-shadow: 0 0 24px var(--green-glow);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    #start-system-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 34px rgba(0, 240, 255, 0.65);
+    }
+
+    #start-system-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* ================= MAIN DASHBOARD ================= */
+    #dashboard {
+      width: 100vw;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 8px;
+      gap: 8px;
+    }
+
+    @media (min-width: 1024px) {
+      #dashboard {
+        height: 100vh;
+        overflow: hidden;
+      }
+    }
+
+    /* Top Command Bar */
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      box-shadow: 0 0 15px rgba(0, 255, 102, 0.1);
+      padding: 7px 12px;
+      border-radius: 5px;
+      flex-shrink: 0;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .app-title {
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: 15px;
+      letter-spacing: 1.8px;
+      color: var(--cyan);
+      text-shadow: 0 0 10px var(--cyan-glow);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 3px;
+      background: rgba(0, 255, 102, 0.1);
+      border: 1px solid rgba(0, 255, 102, 0.45);
+      color: var(--green);
+    }
+
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+      animation: pulseDot 1s infinite;
+    }
+
+    .sys-meta {
+      font-size: 11px;
+      color: #7cc9b8;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    #digital-clock {
+      color: var(--cyan);
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .cyber-btn {
+      background: rgba(0, 20, 24, 0.9);
+      color: var(--green);
+      border: 1px solid rgba(0, 255, 102, 0.38);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 3px;
+      cursor: pointer;
+      letter-spacing: 0.6px;
+      transition: all 0.15s ease;
+    }
+
+    .cyber-btn:hover {
+      background: rgba(0, 255, 102, 0.18);
+      border-color: var(--green);
+      box-shadow: 0 0 10px var(--green-glow);
+    }
+
+    .cyber-btn.cyan {
+      color: var(--cyan);
+      border-color: rgba(0, 240, 255, 0.45);
+    }
+    .cyber-btn.cyan:hover {
+      background: rgba(0, 240, 255, 0.18);
+      box-shadow: 0 0 10px var(--cyan-glow);
+    }
+
+    .cyber-btn.red {
+      color: var(--red);
+      border-color: rgba(255, 42, 75, 0.45);
+    }
+    .cyber-btn.red:hover {
+      background: rgba(255, 42, 75, 0.18);
+      box-shadow: 0 0 10px var(--red-glow);
+    }
+
+    .cyber-btn.active-toggle {
+      background: rgba(0, 255, 102, 0.22);
+      border-color: var(--green);
+      color: #fff;
+    }
+
+    /* Main Grid Area */
+    .main-workspace {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    @media (min-width: 1024px) {
+      .main-workspace {
+        grid-template-columns: 26% 46% 28%;
+        grid-template-rows: 1fr;
+      }
+    }
+
+    /* Generic Panel Styling */
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      border-radius: 5px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      box-shadow: inset 0 0 20px rgba(0, 255, 102, 0.04);
+      min-height: 220px;
+    }
+
+    @media (min-width: 1024px) {
+      .panel {
+        min-height: 0;
+      }
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 10px;
+      background: rgba(0, 255, 102, 0.07);
+      border-bottom: 1px solid rgba(0, 255, 102, 0.22);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: var(--cyan);
+      flex-shrink: 0;
+    }
+
+    .panel-tag {
+      font-size: 9.5px;
+      color: var(--green);
+      opacity: 0.85;
+    }
+
+    /* LEFT PANEL: SYSTEM LOGS */
+    #system-log-feed {
+      flex: 1;
+      padding: 8px 10px;
+      font-size: 11px;
+      line-height: 1.52;
+      overflow-y: auto;
+      scrollbar-width: none;
+      color: #79e8a8;
+    }
+    #system-log-feed::-webkit-scrollbar { display: none; }
+
+    .log-line { margin-bottom: 3px; word-break: break-all; }
+    .log-time { color: #4d8a7c; }
+    .log-ok { color: var(--green); }
+    .log-cy { color: var(--cyan); }
+    .log-warn { color: var(--amber); }
+    .log-err { color: var(--red); font-weight: 700; }
+
+    .left-footer-bar {
+      padding: 5px 10px;
+      border-top: 1px solid rgba(0, 255, 102, 0.18);
+      font-size: 10.5px;
+      display: flex;
+      justify-content: space-between;
+      background: rgba(0, 0, 0, 0.35);
+      color: var(--green);
+    }
+
+    /* CENTER PANEL: MAIN HACKER TERMINAL */
+    .center-panel {
+      border-color: rgba(0, 240, 255, 0.42);
+      box-shadow: 0 0 22px rgba(0, 240, 255, 0.09), inset 0 0 25px rgba(0, 255, 102, 0.05);
+    }
+
+    #code-terminal {
+      flex: 1;
+      padding: 12px 14px;
+      font-size: 12.5px;
+      line-height: 1.48;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--green-dim) transparent;
+      white-space: pre-wrap;
+      word-break: break-word;
+      cursor: text;
+      position: relative;
+    }
+
+    .code-kw { color: var(--cyan); font-weight: 700; }
+    .code-fn { color: #7dffb3; }
+    .code-str { color: #ffd166; }
+    .code-num { color: #ff6b8b; }
+    .code-cm { color: #4e8075; font-style: italic; }
+
+    .cursor-block {
+      display: inline-block;
+      width: 9px;
+      height: 15px;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+      vertical-align: middle;
+      animation: blinkCursor 0.75s steps(1) infinite;
+    }
+
+    @keyframes blinkCursor {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    /* Floating Status Toast inside Center Terminal */
+    #event-banner {
+      position: absolute;
+      top: 38px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 50;
+      padding: 7px 18px;
+      background: rgba(2, 14, 18, 0.94);
+      border: 1px solid var(--cyan);
+      box-shadow: 0 0 20px var(--cyan-glow);
+      color: var(--cyan);
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      border-radius: 4px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      white-space: nowrap;
+    }
+
+    #event-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(4px);
+    }
+
+    #event-banner.alert-mode {
+      border-color: var(--red);
+      color: var(--red);
+      box-shadow: 0 0 24px var(--red-glow);
+    }
+
+    .terminal-prompt-bar {
+      padding: 7px 12px;
+      background: rgba(0, 12, 16, 0.9);
+      border-top: 1px solid rgba(0, 240, 255, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 11px;
+    }
+
+    .prompt-input-echo {
+      color: var(--cyan);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+
+    .mini-progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .mini-bar {
+      width: 90px;
+      height: 6px;
+      background: #06181d;
+      border: 1px solid var(--green-dim);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    #task-progress-fill {
+      width: 14%;
+      height: 100%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+      transition: width 0.15s ease;
+    }
+
+    /* RIGHT PANEL: TELEMETRY & SECURITY */
+    .right-panel-body {
+      flex: 1;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 7px;
+      overflow-y: auto;
+    }
+
+    .telem-box {
+      background: rgba(0, 0, 0, 0.38);
+      border: 1px solid rgba(0, 255, 102, 0.18);
+      border-radius: 4px;
+      padding: 6px 8px;
+    }
+
+    .telem-title {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--cyan);
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 4px;
+      letter-spacing: 0.7px;
+    }
+
+    #network-canvas {
+      width: 100%;
+      height: 46px;
+      display: block;
+    }
+
+    .shield-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10px;
+      margin-bottom: 3px;
+      gap: 6px;
+    }
+
+    .shield-bar-bg {
+      flex: 1;
+      height: 5px;
+      background: #07191e;
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .shield-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--green), var(--cyan));
+      transition: width 0.4s ease;
+    }
+
+    .cipher-box {
+      font-size: 10.5px;
+      color: #a4f5ca;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    #cipher-hash {
+      font-family: var(--font-mono);
+      color: var(--green);
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+
+    .scan-bar-bg {
+      width: 100%;
+      height: 7px;
+      background: #06171c;
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      border-radius: 3px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+
+    #scan-bar-fill {
+      width: 32%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--cyan), var(--green));
+      box-shadow: 0 0 8px var(--cyan);
+      transition: width 0.2s linear;
+    }
+
+    .threat-badge {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 2px;
+      font-size: 10px;
+      font-weight: 800;
+      background: rgba(0, 255, 102, 0.16);
+      color: var(--green);
+      border: 1px solid var(--green);
+    }
+
+    .threat-badge.high {
+      background: rgba(255, 42, 75, 0.2);
+      color: var(--red);
+      border-color: var(--red);
+    }
+
+    /* BOTTOM PANEL: WORLD MAP & RADAR */
+    .bottom-panel {
+      height: 175px;
+      flex-shrink: 0;
+    }
+
+    @media (min-width: 1024px) {
+      .bottom-panel {
+        height: 28vh;
+        min-height: 165px;
+        max-height: 230px;
+      }
+    }
+
+    .map-container {
+      flex: 1;
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    #world-map-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .map-hud-overlay {
+      position: absolute;
+      bottom: 6px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      color: rgba(0, 240, 255, 0.85);
+      pointer-events: none;
+    }
+
+    /* ================= FULLSCREEN ACCESS GRANTED OVERLAY ================= */
+    #access-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9500;
+      background: rgba(1, 10, 8, 0.88);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      padding: 20px;
+    }
+
+    #access-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .access-card {
+      border: 2px solid var(--green);
+      background: rgba(2, 16, 12, 0.96);
+      box-shadow: 0 0 60px rgba(0, 255, 102, 0.45), inset 0 0 30px rgba(0, 255, 102, 0.15);
+      padding: 32px 44px;
+      border-radius: 6px;
+      text-align: center;
+      transform: scale(0.88);
+      transition: transform 0.28s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+      max-width: 540px;
+      width: 100%;
+    }
+
+    #access-overlay.active .access-card {
+      transform: scale(1);
+    }
+
+    #access-overlay.breach-mode .access-card {
+      border-color: var(--red);
+      background: rgba(24, 3, 8, 0.96);
+      box-shadow: 0 0 65px rgba(255, 42, 75, 0.55), inset 0 0 30px rgba(255, 42, 75, 0.2);
+    }
+
+    .access-sub {
+      font-size: 11px;
+      letter-spacing: 3px;
+      color: var(--cyan);
+      margin-bottom: 10px;
+    }
+
+    #access-overlay.breach-mode .access-sub { color: #ff8fa3; }
+
+    .access-main-text {
+      font-family: var(--font-display);
+      font-size: clamp(24px, 5vw, 42px);
+      font-weight: 900;
+      letter-spacing: 4px;
+      color: var(--green);
+      text-shadow: 0 0 22px var(--green);
+      margin-bottom: 12px;
+    }
+
+    #access-overlay.breach-mode .access-main-text {
+      color: var(--red);
+      text-shadow: 0 0 24px var(--red);
+    }
+
+    .access-detail {
+      font-size: 12px;
+      color: #b7f7d4;
+      margin-bottom: 16px;
+    }
+
+    .access-dismiss-hint {
+      font-size: 10px;
+      color: rgba(255, 255, 255, 0.55);
+      letter-spacing: 1.5px;
+    }
+
+    /* ================= VIRTUAL MOBILE KEYBOARD ================= */
+    #virtual-keyboard {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 8500;
+      background: rgba(3, 11, 15, 0.97);
+      border-top: 1px solid var(--cyan);
+      box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.85);
+      padding: 8px 6px 12px;
+    }
+
+    #virtual-keyboard.visible {
+      display: block;
+    }
+
+    .vk-row {
+      display: flex;
+      justify-content: center;
+      gap: 4px;
+      margin-bottom: 5px;
+    }
+
+    .vk-key {
+      flex: 1;
+      max-width: 44px;
+      height: 36px;
+      background: rgba(0, 255, 102, 0.09);
+      border: 1px solid rgba(0, 255, 102, 0.35);
+      color: var(--green);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .vk-key:active {
+      background: var(--green);
+      color: #000;
+    }
+
+    .vk-key.wide {
+      max-width: 95px;
+      font-size: 10px;
+      color: var(--cyan);
+      border-color: rgba(0, 240, 255, 0.45);
+    }
+
+    .vk-key.danger {
+      max-width: 82px;
+      font-size: 10px;
+      color: var(--red);
+      border-color: rgba(255, 42, 75, 0.5);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- CRT Scanlines & Vignette -->
+  <div class="crt-overlay"></div>
+  <div class="vignette"></div>
+
+  <!-- ================= STARTUP INITIALIZATION SCREEN ================= -->
+  <div id="startup-screen">
+    <div class="boot-frame">
+      <div class="boot-badge">
+        <span>NEXUS_OS // KERNEL v9.4.2-QUANTUM</span>
+        <span>SEC-LVL: OMEGA</span>
+      </div>
+      <div class="boot-title">NEXUS SYSTEM INITIALIZATION</div>
+
+      <div class="boot-ring-wrap">
+        <div class="boot-ring">
+          <div class="boot-ring-inner">
+            <div class="boot-ring-core"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="boot-checks">
+        <div>&gt; QUANTUM_NEURAL_CORE ................ <span class="ok">[READY]</span></div>
+        <div>&gt; GHOST_PROXY_TUNNEL (128-HOP) ......... <span class="cy">[STANDBY]</span></div>
+        <div>&gt; POLYMORPHIC_CIPHER_ENGINE .......... <span class="ok">[VERIFIED]</span></div>
+        <div>&gt; SATELLITE_UPLINK_ARRAY ............. <span class="cy">[LOCKED]</span></div>
+        <div>&gt; AUDIO_SYNTH_SUBSYSTEM .............. <span class="ok">[ARMED]</span></div>
+      </div>
+
+      <div id="boot-progress-wrap">
+        <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:5px;color:var(--cyan);">
+          <span id="boot-status-label">MOUNTING ENCRYPTED VOLUMES...</span>
+          <span id="boot-percent">0%</span>
+        </div>
+        <div class="boot-bar-bg">
+          <div id="boot-bar-fill"></div>
+        </div>
+      </div>
+
+      <button id="start-system-btn">START SYSTEM</button>
+    </div>
+  </div>
+
+  <!-- ================= MAIN HACKER DASHBOARD ================= -->
+  <div id="dashboard">
+    <!-- Top Bar -->
+    <header class="top-bar">
+      <div class="brand-group">
+        <div class="app-title">HACKER TYPER PRO</div>
+        <div class="status-pill">
+          <span class="pulse-dot"></span>
+          <span id="sys-status-text">SYSTEM STATUS: ONLINE</span>
+        </div>
+        <div class="sys-meta">
+          <span>ID: <strong style="color:#fff">NX-994-OMEGA</strong></span>
+          <span id="digital-clock">00:00:00:000 UTC</span>
+        </div>
+      </div>
+
+      <div class="toolbar-actions">
+        <button class="cyber-btn cyan" id="btn-run-sim">RUN SIMULATION</button>
+        <button class="cyber-btn" id="btn-scan">INITIATE SCAN</button>
+        <button class="cyber-btn" id="btn-clear">CLEAR TERMINAL</button>
+        <button class="cyber-btn red" id="btn-reset">RESET SYSTEM</button>
+        <button class="cyber-btn active-toggle" id="btn-sfx">SFX: ON</button>
+        <button class="cyber-btn" id="btn-ambience">AMBIENCE: OFF</button>
+        <button class="cyber-btn cyan" id="btn-mobile-kb">MOBILE KB</button>
+        <button class="cyber-btn" id="btn-fullscreen">FULLSCREEN</button>
+      </div>
+    </header>
+
+    <!-- Main 3-Column Workspace -->
+    <main class="main-workspace">
+      <!-- Left Panel: System Logs -->
+      <section class="panel">
+        <div class="panel-header">
+          <span>SYSTEM TERMINAL // LOGS</span>
+          <span class="panel-tag">DAEMON-04</span>
+        </div>
+        <div id="system-log-feed"></div>
+        <div class="left-footer-bar">
+          <span>PID: <span id="pid-counter">4092</span></span>
+          <span>UPTIME: <span id="uptime-counter">00:00:00</span></span>
+          <span class="cursor-block" style="width:6px;height:11px;"></span>
+        </div>
+      </section>
+
+      <!-- Center Panel: Main Interactive Code Terminal -->
+      <section class="panel center-panel" id="center-terminal-panel">
+        <div class="panel-header">
+          <span>PRIMARY OVERRIDE CONSOLE // TYPE ANY KEY</span>
+          <span class="panel-tag" id="keystroke-counter">KEYSTROKES: 0</span>
+        </div>
+
+        <div id="event-banner">INITIALIZING SYSTEM...</div>
+
+        <div id="code-terminal" tabindex="0" title="Click or press any key to execute cyber sequence">
+          <span class="code-cm">// NEXUS CYBER OPERATIONS TERMINAL READY.</span>
+          <span class="code-cm">// PRESS ANY KEY ON YOUR KEYBOARD (OR TAP HERE) TO INJECT PAYLOAD...</span>
+          <br><br><span id="code-output"></span><span class="cursor-block"></span>
+        </div>
+
+        <div class="terminal-prompt-bar">
+          <div class="prompt-input-echo">
+            root@nexus-07:~# <span id="typed-buffer-preview" style="color:#fff;">_AWAITING_INPUT</span>
+          </div>
+          <div class="mini-progress-wrap">
+            <span style="font-size:10px;color:var(--green);" id="task-label">DECRYPT: 14%</span>
+            <div class="mini-bar">
+              <div id="task-progress-fill"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Panel: Telemetry & Security -->
+      <section class="panel">
+        <div class="panel-header">
+          <span>TELEMETRY &amp; DEFENSE</span>
+          <span class="panel-tag">NODE-7</span>
+        </div>
+        <div class="right-panel-body">
+          <!-- Network Activity -->
+          <div class="telem-box">
+            <div class="telem-title">
+              <span>NETWORK ACTIVITY</span>
+              <span id="net-speed" style="color:var(--green);">4.82 TB/s</span>
+            </div>
+            <canvas id="network-canvas"></canvas>
+          </div>
+
+          <!-- Firewall Status -->
+          <div class="telem-box">
+            <div class="telem-title">
+              <span>FIREWALL STATUS</span>
+              <span style="color:var(--green);">ACTIVE</span>
+            </div>
+            <div class="shield-row">
+              <span style="width:68px;">ICE-LAYER 1</span>
+              <div class="shield-bar-bg"><div class="shield-bar-fill" id="fw-1" style="width:96%"></div></div>
+              <span id="fw-1-txt">96%</span>
+            </div>
+            <div class="shield-row">
+              <span style="width:68px;">ICE-LAYER 2</span>
+              <div class="shield-bar-bg"><div class="shield-bar-fill" id="fw-2" style="width:88%"></div></div>
+              <span id="fw-2-txt">88%</span>
+            </div>
+            <div class="shield-row" style="margin-bottom:0;">
+              <span style="width:68px;">Q-SHIELD</span>
+              <div class="shield-bar-bg"><div class="shield-bar-fill" id="fw-3" style="width:99%"></div></div>
+              <span id="fw-3-txt">99%</span>
+            </div>
+          </div>
+
+          <!-- Encryption Status -->
+          <div class="telem-box">
+            <div class="telem-title">
+              <span>ENCRYPTION STATUS</span>
+              <span style="color:var(--cyan);">AES-4096-Q</span>
+            </div>
+            <div class="cipher-box">
+              <span>KEY:</span>
+              <span id="cipher-hash">0x9F4A...E82C</span>
+            </div>
+          </div>
+
+          <!-- System Scan -->
+          <div class="telem-box">
+            <div class="telem-title">
+              <span>SYSTEM SCAN</span>
+              <span id="scan-status-pct" style="color:var(--green);">32%</span>
+            </div>
+            <div style="font-size:10px;color:#84d9ba;" id="scan-sector-label">SECTOR: 0x004F_MEM_GRID</div>
+            <div class="scan-bar-bg">
+              <div id="scan-bar-fill"></div>
+            </div>
+          </div>
+
+          <!-- Data Flow & Threat Level -->
+          <div class="telem-box" style="margin-bottom:0;">
+            <div class="telem-title">
+              <span>DATA FLOW // SECURITY</span>
+              <span class="threat-badge" id="threat-badge">DEFCON 4</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:10.5px;color:#9cf5c7;">
+              <span>PKTS: <strong id="packet-count">1,492,810</strong></span>
+              <span>LOSS: <strong style="color:var(--cyan);">0.00%</strong></span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Panel: World Map & Radar -->
+    <section class="panel bottom-panel">
+      <div class="panel-header">
+        <span>GLOBAL SATELLITE RELAY &amp; THREAT TOPOLOGY</span>
+        <span class="panel-tag" id="active-nodes-tag">ACTIVE NODES: 12 // RADAR SWEEP: LOCKED</span>
+      </div>
+      <div class="map-container">
+        <canvas id="world-map-canvas"></canvas>
+        <div class="map-hud-overlay">
+          <span>LAT: 28.6139° N // LON: 77.2090° E [RELAY: MUMBAI-01]</span>
+          <span id="map-ping-readout">QUANTUM PING: 3.4 ms // ENCRYPTED TUNNEL</span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ================= FULLSCREEN DRAMATIC OVERLAY (ACCESS GRANTED / BREACH) ================= -->
+  <div id="access-overlay">
+    <div class="access-card">
+      <div class="access-sub" id="access-sub-text">CRYPTOGRAPHIC HANDSHAKE VERIFIED</div>
+      <div class="access-main-text" id="access-main-text">ACCESS GRANTED</div>
+      <div class="access-detail" id="access-detail-text">ROOT CLEARANCE LEVEL-9 UNLOCKED // ALL SUBSYSTEMS SYNCHRONIZED</div>
+      <div class="access-dismiss-hint">[ CLICK ANYWHERE OR PRESS KEY TO CONTINUE ]</div>
+    </div>
+  </div>
+
+  <!-- ================= ON-SCREEN VIRTUAL KEYBOARD FOR MOBILE ================= -->
+  <div id="virtual-keyboard">
+    <div class="vk-row">
+      <div class="vk-key" data-k="1">1</div><div class="vk-key" data-k="2">2</div><div class="vk-key" data-k="3">3</div>
+      <div class="vk-key" data-k="4">4</div><div class="vk-key" data-k="5">5</div><div class="vk-key" data-k="6">6</div>
+      <div class="vk-key" data-k="7">7</div><div class="vk-key" data-k="8">8</div><div class="vk-key" data-k="9">9</div>
+      <div class="vk-key" data-k="0">0</div>
+    </div>
+    <div class="vk-row">
+      <div class="vk-key" data-k="Q">Q</div><div class="vk-key" data-k="W">W</div><div class="vk-key" data-k="E">E</div>
+      <div class="vk-key" data-k="R">R</div><div class="vk-key" data-k="T">T</div><div class="vk-key" data-k="Y">Y</div>
+      <div class="vk-key" data-k="U">U</div><div class="vk-key" data-k="I">I</div><div class="vk-key" data-k="O">O</div>
+      <div class="vk-key" data-k="P">P</div>
+    </div>
+    <div class="vk-row">
+      <div class="vk-key" data-k="A">A</div><div class="vk-key" data-k="S">S</div><div class="vk-key" data-k="D">D</div>
+      <div class="vk-key" data-k="F">F</div><div class="vk-key" data-k="G">G</div><div class="vk-key" data-k="H">H</div>
+      <div class="vk-key" data-k="J">J</div><div class="vk-key" data-k="K">K</div><div class="vk-key" data-k="L">L</div>
+    </div>
+    <div class="vk-row">
+      <div class="vk-key wide" data-action="override">OVERRIDE</div>
+      <div class="vk-key" data-k="Z">Z</div><div class="vk-key" data-k="X">X</div><div class="vk-key" data-k="C">C</div>
+      <div class="vk-key" data-k="V">V</div><div class="vk-key" data-k="B">B</div><div class="vk-key" data-k="N">N</div>
+      <div class="vk-key" data-k="M">M</div>
+      <div class="vk-key danger" data-action="close">HIDE</div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * WEB AUDIO API PROCEDURAL CYBER SOUND ENGINE
+     * Zero external sound files. Initializes only when START SYSTEM is clicked.
+     * =========================================================================
+     */
+    class CyberAudioEngine {
+      constructor() {
+        this.ctx = null;
+        this.sfxEnabled = true;
+        this.ambienceEnabled = false;
+        this.ambienceNodes = null;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioCtx();
+        }
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      playStartup() {
+        if (!this.ctx || !this.sfxEnabled) return;
+        const now = this.ctx.currentTime;
+        const freqs = [110, 220, 330, 440, 660, 880];
+        freqs.forEach((f, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = idx % 2 === 0 ? 'sawtooth' : 'sine';
+          osc.frequency.setValueAtTime(f * 0.7, now + idx * 0.08);
+          osc.frequency.exponentialRampToValueAtTime(f * 1.25, now + idx * 0.08 + 0.35);
+
+          gain.gain.setValueAtTime(0.001, now + idx * 0.08);
+          gain.gain.linearRampToValueAtTime(0.055, now + idx * 0.08 + 0.05);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.08 + 0.55);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + idx * 0.08);
+          osc.stop(now + idx * 0.08 + 0.6);
+        });
+      }
+
+      playKeystroke() {
+        if (!this.ctx || !this.sfxEnabled) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        // Crisp mechanical + digital tick with subtle pitch variation
+        const baseFreq = 650 + Math.random() * 480;
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(baseFreq, now);
+        osc.frequency.exponentialRampToValueAtTime(140, now + 0.032);
+
+        gain.gain.setValueAtTime(0.075, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.04);
+      }
+
+      playBeep(freq = 920, duration = 0.09, type = 'sine', vol = 0.05) {
+        if (!this.ctx || !this.sfxEnabled) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.01);
+      }
+
+      playScanSweep() {
+        if (!this.ctx || !this.sfxEnabled) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(280, now);
+        osc.frequency.exponentialRampToValueAtTime(1420, now + 0.55);
+        gain.gain.setValueAtTime(0.06, now);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.6);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.62);
+      }
+
+      playWarning() {
+        if (!this.ctx || !this.sfxEnabled) return;
+        const now = this.ctx.currentTime;
+        [0, 0.18, 0.36].forEach(offset => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(420, now + offset);
+          osc.frequency.linearRampToValueAtTime(240, now + offset + 0.14);
+          gain.gain.setValueAtTime(0.08, now + offset);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.15);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + offset);
+          osc.stop(now + offset + 0.16);
+        });
+      }
+
+      playAccessGranted() {
+        if (!this.ctx || !this.sfxEnabled) return;
+        const now = this.ctx.currentTime;
+        const chord = [523.25, 659.25, 783.99, 1046.5]; // C5 E5 G5 C6
+        chord.forEach((freq, i) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + i * 0.055);
+          gain.gain.setValueAtTime(0.001, now + i * 0.055);
+          gain.gain.linearRampToValueAtTime(0.08, now + i * 0.055 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + i * 0.055 + 0.65);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + i * 0.055);
+          osc.stop(now + i * 0.055 + 0.7);
+        });
+      }
+
+      toggleAmbience() {
+        this.init();
+        this.ambienceEnabled = !this.ambienceEnabled;
+        if (this.ambienceEnabled) {
+          this.startAmbience();
+        } else {
+          this.stopAmbience();
+        }
+        return this.ambienceEnabled;
+      }
+
+      startAmbience() {
+        if (!this.ctx || this.ambienceNodes) return;
+        const osc1 = this.ctx.createOscillator();
+        const osc2 = this.ctx.createOscillator();
+        const filter = this.ctx.createBiquadFilter();
+        const gain = this.ctx.createGain();
+
+        osc1.type = 'sawtooth';
+        osc1.frequency.value = 55; // Low A1 drone
+        osc2.type = 'sine';
+        osc2.frequency.value = 110.5; // Subtle detuned harmonic
+
+        filter.type = 'lowpass';
+        filter.frequency.value = 190;
+
+        gain.gain.value = 0.035;
+
+        osc1.connect(filter);
+        osc2.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc1.start();
+        osc2.start();
+        this.ambienceNodes = { osc1, osc2, gain };
+      }
+
+      stopAmbience() {
+        if (this.ambienceNodes) {
+          try {
+            this.ambienceNodes.osc1.stop();
+            this.ambienceNodes.osc2.stop();
+          } catch (e) {}
+          this.ambienceNodes = null;
+        }
+      }
+    }
+
+    const audio = new CyberAudioEngine();
+
+    /**
+     * =========================================================================
+     * FICTIONAL HACKER CODE CORPUS & LOG DATA
+     * =========================================================================
+     */
+    const HACKER_CODE_CORPUS = `
+#include <nexus/quantum_kernel.hpp>
+#include <crypto/polymorphic_aes4096.h>
+
+namespace NexusCore::GridOverride {
+
+  struct NeuralHandshakePacket {
+      uint64_t session_token = 0x9F4A882C1104E7B9ULL;
+      uint32_t entropy_seed  = 0x7F3A91C0;
+      bool     ghost_routing = true;
+  };
+
+  async Task<BypassResult> InjectSubroutine(const NodeVector& targets) {
+      auto tunnel = QuantumSocket::Establish("10.244.89.12:8443", CipherMode::OMEGA_GCM);
+      if (!tunnel.IsSynchronized()) {
+          SystemLog::Warn("LATENCY_DRIFT_DETECTED -> RECALIBRATING PHASE VECTOR...");
+          await tunnel.ForcePhaseLock(0.00042f);
+      }
+
+      for (size_t i = 0; i < targets.size(); ++i) {
+          uint8_t key_shard[64];
+          CryptoEngine::DeriveLatticeKey(targets[i].fingerprint, key_shard, 4096);
+          
+          auto payload = PolymorphicEncoder::Wrap(
+              Opcode::ELEVATE_PRIVILEGE_RING0,
+              key_shard,
+              Masking::STEALTH_ZERO_TRACE
+          );
+
+          int status = tunnel.TransmitFrame(payload);
+          if (status == 0x200_ACK) {
+              Telemetry::IncrementPackets(1024);
+              GridMatrix::UnlockSector(targets[i].sector_id);
+          }
+      }
+      return BypassResult::SUCCESS_FULL_CONTROL;
+  }
+}
+
+// --- EXECUTING MEMORY DUMP & KERNEL HOOK ---
+void __fastcall HookInterruptDescriptorTable(uintptr_t idt_base) {
+    volatile uint64_t* gate = reinterpret_cast<uint64_t*>(idt_base + 0x80 * 16);
+    uint64_t original_vector = *gate;
+    *gate = (original_vector & 0xFFFFFFFF00000000ULL) | 0x00000000DEADBEEFULL;
+    __asm__ __volatile__("mfence; cli; sti;");
+}
+
+class SatelliteRelayController {
+  private:
+    double orbital_freq_ghz = 14.25088;
+    std::string uplink_node = "SAT-NEXUS-GEO-09";
+  public:
+    bool SynchronizeTelemetryStream() {
+        for (int frame = 0; frame < 256; ++frame) {
+            uint32_t checksum = CRC32_HardwareAccel(frame ^ 0xA5A55A5A);
+            if ((checksum & 0xFF) == 0x00) {
+                DispatchEvent("ENCRYPTION_LAYER_BYPASSED");
+            }
+        }
+        return true;
+    }
+};
+`;
+
+    const SYSTEM_LOGS_POOL = [
+      { type: 'ok', text: 'KERNEL_HOOK: Ring-0 memory page 0xFFFF8800 mapped.' },
+      { type: 'cy', text: 'PROXY_CHAIN: Hop #7 [REYKJAVIK -> ZURICH] latency 4.1ms' },
+      { type: 'ok', text: 'CIPHER_SYNC: Rotating 4096-bit ephemeral lattice keys...' },
+      { type: 'warn', text: 'IDS_PROBE: Heuristic sweep detected on port 443 — deflected.' },
+      { type: 'cy', text: 'SAT_UPLINK: Telemetry burst locked on NEXUS-SAT-04.' },
+      { type: 'ok', text: 'NEURAL_NET: Pattern recognition heuristic at 99.94%.' },
+      { type: 'ok', text: 'PACKETS: 64,200 encrypted frames routed via ghost tunnel.' },
+      { type: 'warn', text: 'FIREWALL_ICE: Counter-intrusion trace neutralized.' },
+      { type: 'cy', text: 'HEX_DUMP: 0x004F9A: 48 89 5C 24 08 57 48 83 EC 20' },
+      { type: 'ok', text: 'DAEMON_04: Entropy pool replenished (16,384 bits).' }
+    ];
+
+    /**
+     * =========================================================================
+     * APPLICATION STATE & DOM REFERENCES
+     * =========================================================================
+     */
+    let systemActive = false;
+    let codeCursorIndex = 0;
+    let keystrokeCount = 0;
+    let typedBuffer = '';
+    let taskProgress = 14;
+    let scanProgress = 32;
+    let packetCount = 1492810;
+    let startTimeMs = Date.now();
+    let simInterval = null;
+    let scanInterval = null;
+    let bannerTimeout = null;
+    let overlayTimeout = null;
+
+    const startupScreen = document.getElementById('startup-screen');
+    const startBtn = document.getElementById('start-system-btn');
+    const bootProgressWrap = document.getElementById('boot-progress-wrap');
+    const bootBarFill = document.getElementById('boot-bar-fill');
+    const bootPercent = document.getElementById('boot-percent');
+    const bootStatusLabel = document.getElementById('boot-status-label');
+
+    const codeTerminal = document.getElementById('code-terminal');
+    const codeOutput = document.getElementById('code-output');
+    const typedBufferPreview = document.getElementById('typed-buffer-preview');
+    const keystrokeCounterEl = document.getElementById('keystroke-counter');
+    const taskProgressFill = document.getElementById('task-progress-fill');
+    const taskLabel = document.getElementById('task-label');
+    const systemLogFeed = document.getElementById('system-log-feed');
+    const eventBanner = document.getElementById('event-banner');
+    const accessOverlay = document.getElementById('access-overlay');
+
+    /**
+     * =========================================================================
+     * STARTUP SEQUENCE & RESET LOGIC
+     * =========================================================================
+     */
+    startBtn.addEventListener('click', () => {
+      audio.init();
+      audio.playStartup();
+      startBtn.style.display = 'none';
+      bootProgressWrap.style.display = 'block';
+
+      const stages = [
+        'MOUNTING ENCRYPTED VOLUMES...',
+        'ESTABLISHING 128-HOP GHOST TUNNEL...',
+        'SYNCHRONIZING SATELLITE RELAYS...',
+        'SYSTEM ONLINE // WELCOME OPERATOR'
+      ];
+
+      let pct = 0;
+      const bootTimer = setInterval(() => {
+        pct += 5;
+        if (pct > 100) pct = 100;
+        bootBarFill.style.width = pct + '%';
+        bootPercent.textContent = pct + '%';
+        bootStatusLabel.textContent = stages[Math.min(3, Math.floor(pct / 26))];
+
+        if (pct >= 100) {
+          clearInterval(bootTimer);
+          setTimeout(() => {
+            startupScreen.classList.add('hidden-boot');
+            systemActive = true;
+            startTimeMs = Date.now();
+            codeTerminal.focus();
+            triggerEventBanner('CONNECTION ESTABLISHED', false);
+            pushSystemLog('ok', 'SYSTEM_BOOT: All Nexus cyber subsystems online.');
+          }, 220);
+        }
+      }, 45);
+    });
+
+    function resetSystem() {
+      audio.playWarning();
+      if (simInterval) { clearInterval(simInterval); simInterval = null; }
+      if (scanInterval) { clearInterval(scanInterval); scanInterval = null; }
+      document.body.classList.remove('red-alert', 'glitch-active');
+      accessOverlay.classList.remove('active', 'breach-mode');
+
+      systemActive = false;
+      codeCursorIndex = 0;
+      keystrokeCount = 0;
+      typedBuffer = '';
+      taskProgress = 14;
+      scanProgress = 32;
+
+      codeOutput.innerHTML = '';
+      typedBufferPreview.textContent = '_AWAITING_INPUT';
+      keystrokeCounterEl.textContent = 'KEYSTROKES: 0';
+      updateTaskProgress(14);
+      systemLogFeed.innerHTML = '';
+
+      // Restore startup screen
+      bootBarFill.style.width = '0%';
+      bootPercent.textContent = '0%';
+      bootProgressWrap.style.display = 'none';
+      startBtn.style.display = 'block';
+      startupScreen.classList.remove('hidden-boot');
+    }
+
+    /**
+     * =========================================================================
+     * SYNTAX HIGHLIGHTING & CODE TYPING ENGINE
+     * =========================================================================
+     */
+    function formatCyberCodeChunk(rawText) {
+      // Escape HTML first
+      let escaped = rawText
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+
+      // Highlight comments
+      escaped = escaped.replace(/(\/\/[^\n]*)/g, '<span class="code-cm">$1</span>');
+      // Highlight strings
+      escaped = escaped.replace(/("[^"]*")/g, '<span class="code-str">$1</span>');
+      // Highlight hex & numbers
+      escaped = escaped.replace(/\b(0x[0-9A-Fa-f]+ULL|0x[0-9A-Fa-f]+|\d+)\b/g, '<span class="code-num">$1</span>');
+      // Highlight keywords
+      escaped = escaped.replace(/\b(namespace|struct|async|auto|if|await|for|return|void|class|private|public|bool|uint64_t|uint32_t|uint8_t|size_t|int|double|volatile)\b/g, '<span class="code-kw">$1</span>');
+      return escaped;
+    }
+
+    function advanceHackerCode(charsCount = 5, rawKeyLabel = '') {
+      if (!systemActive) return;
+
+      audio.playKeystroke();
+      keystrokeCount++;
+      keystrokeCounterEl.textContent = `KEYSTROKES: ${keystrokeCount}`;
+
+      if (rawKeyLabel && rawKeyLabel.length === 1) {
+        typedBuffer = (typedBuffer + rawKeyLabel).slice(-28);
+        typedBufferPreview.textContent = typedBuffer;
+      }
+
+      // Extract next slice of code (wrap around seamlessly)
+      let chunk = '';
+      for (let i = 0; i < charsCount; i++) {
+        chunk += HACKER_CODE_CORPUS[codeCursorIndex % HACKER_CODE_CORPUS.length];
+        codeCursorIndex++;
+      }
+
+      // Append formatted HTML
+      const span = document.createElement('span');
+      span.innerHTML = formatCyberCodeChunk(chunk);
+      codeOutput.appendChild(span);
+
+      // Keep DOM lightweight if huge
+      if (codeOutput.childNodes.length > 420) {
+        codeOutput.removeChild(codeOutput.firstChild);
+      }
+
+      codeTerminal.scrollTop = codeTerminal.scrollHeight;
+
+      // Update task progress & telemetry
+      taskProgress += 2.2;
+      if (taskProgress >= 100) {
+        taskProgress = 0;
+        triggerDramaticMilestone();
+      }
+      updateTaskProgress(Math.floor(taskProgress));
+
+      // Occasionally inject log line & rotate cipher
+      if (keystrokeCount % 4 === 0) {
+        const item = SYSTEM_LOGS_POOL[Math.floor(Math.random() * SYSTEM_LOGS_POOL.length)];
+        pushSystemLog(item.type, item.text);
+        rotateCipherHash();
+      }
+
+      // Trigger intermediate banners at specific keystroke milestones
+      if (keystrokeCount === 12) triggerEventBanner('INITIALIZING SYSTEM...', false);
+      if (keystrokeCount === 28) triggerEventBanner('ENCRYPTION ACTIVE', false);
+      if (keystrokeCount === 45) triggerEventBanner('ANALYZING DATA...', false);
+      if (keystrokeCount === 65) triggerBreachSimulation();
+    }
+
+    function updateTaskProgress(pct) {
+      taskProgressFill.style.width = pct + '%';
+      const modes = ['DECRYPT', 'INJECT', 'BYPASS', 'COMPILE'];
+      const mode = modes[Math.floor((keystrokeCount / 25) % modes.length)];
+      taskLabel.textContent = `${mode}: ${pct}%`;
+    }
+
+    /**
+     * =========================================================================
+     * CINEMATIC EVENTS, BANNERS & ACCESS GRANTED OVERLAYS
+     * =========================================================================
+     */
+    function triggerEventBanner(text, isAlert = false) {
+      eventBanner.textContent = text;
+      eventBanner.classList.toggle('alert-mode', isAlert);
+      eventBanner.classList.add('show');
+      if (isAlert) {
+        audio.playWarning();
+      } else {
+        audio.playBeep(1040, 0.08, 'sine', 0.045);
+      }
+      clearTimeout(bannerTimeout);
+      bannerTimeout = setTimeout(() => {
+        eventBanner.classList.remove('show');
+      }, 2200);
+    }
+
+    function showFullOverlay({ sub, main, detail, isBreach = false, duration = 2600 }) {
+      const subEl = document.getElementById('access-sub-text');
+      const mainEl = document.getElementById('access-main-text');
+      const detailEl = document.getElementById('access-detail-text');
+
+      subEl.textContent = sub;
+      mainEl.textContent = main;
+      detailEl.textContent = detail;
+
+      accessOverlay.classList.toggle('breach-mode', isBreach);
+      accessOverlay.classList.add('active');
+
+      if (isBreach) {
+        audio.playWarning();
+        document.body.classList.add('red-alert', 'glitch-active');
+        setTimeout(() => document.body.classList.remove('glitch-active'), 450);
+      } else {
+        audio.playAccessGranted();
+        document.body.classList.remove('red-alert', 'glitch-active');
+      }
+
+      clearTimeout(overlayTimeout);
+      overlayTimeout = setTimeout(() => {
+        accessOverlay.classList.remove('active', 'breach-mode');
+        document.body.classList.remove('red-alert', 'glitch-active');
+      }, duration);
+    }
+
+    function triggerBreachSimulation() {
+      const threatBadge = document.getElementById('threat-badge');
+      threatBadge.textContent = 'DEFCON 1 // ALERT';
+      threatBadge.classList.add('high');
+      pushSystemLog('err', 'SECURITY BREACH SIMULATION: Counter-trace detected!');
+      triggerEventBanner('SECURITY BREACH SIMULATION', true);
+
+      showFullOverlay({
+        sub: 'INTRUSION COUNTERMEASURE DETECTED',
+        main: 'OVERRIDE IN PROGRESS',
+        detail: 'REROUTING THROUGH 128 QUANTUM PROXIES // MASKING ORIGIN...',
+        isBreach: true,
+        duration: 1800
+      });
+
+      setTimeout(() => {
+        threatBadge.textContent = 'DEFCON 4';
+        threatBadge.classList.remove('high');
+        pushSystemLog('ok', 'SYSTEM SECURED: Counter-trace neutralized.');
+        showFullOverlay({
+          sub: 'CRYPTOGRAPHIC HANDSHAKE VERIFIED',
+          main: 'ACCESS GRANTED',
+          detail: 'ROOT CLEARANCE LEVEL-9 UNLOCKED // SYSTEM SECURED',
+          isBreach: false,
+          duration: 2400
+        });
+      }, 1900);
+    }
+
+    function triggerDramaticMilestone() {
+      pushSystemLog('ok', 'ACCESS GRANTED: Sub-grid sector unlocked.');
+      showFullOverlay({
+        sub: 'PAYLOAD EXECUTION COMPLETE',
+        main: 'ACCESS GRANTED',
+        detail: 'MAINFRAME NODE NX-994-OMEGA SYNCHRONIZED',
+        isBreach: false,
+        duration: 2200
+      });
+    }
+
+    accessOverlay.addEventListener('click', () => {
+      accessOverlay.classList.remove('active', 'breach-mode');
+      document.body.classList.remove('red-alert', 'glitch-active');
+    });
+
+    /**
+     * =========================================================================
+     * SYSTEM LOGS & TELEMETRY UPDATERS
+     * =========================================================================
+     */
+    function pushSystemLog(type, message) {
+      const now = new Date();
+      const ts = now.toTimeString().split(' ')[0];
+      const div = document.createElement('div');
+      div.className = 'log-line';
+      div.innerHTML = `<span class="log-time">[${ts}]</span> <span class="log-${type}">${message}</span>`;
+      systemLogFeed.appendChild(div);
+
+      if (systemLogFeed.children.length > 65) {
+        systemLogFeed.removeChild(systemLogFeed.firstChild);
+      }
+      systemLogFeed.scrollTop = systemLogFeed.scrollHeight;
+    }
+
+    function rotateCipherHash() {
+      const hex = () => Math.floor(Math.random() * 0xFFFF).toString(16).toUpperCase().padStart(4, '0');
+      document.getElementById('cipher-hash').textContent = `0x${hex()}...${hex()}`;
+    }
+
+    // Seed initial logs
+    SYSTEM_LOGS_POOL.slice(0, 6).forEach(item => pushSystemLog(item.type, item.text));
+
+    // Periodic ambient telemetry & clock updates
+    setInterval(() => {
+      const now = new Date();
+      const ms = String(now.getMilliseconds()).padStart(3, '0');
+      document.getElementById('digital-clock').textContent = `${now.toTimeString().split(' ')[0]}:${ms} UTC`;
+
+      if (!systemActive) return;
+
+      // Uptime
+      const elapsedSec = Math.floor((Date.now() - startTimeMs) / 1000);
+      const hrs = String(Math.floor(elapsedSec / 3600)).padStart(2, '0');
+      const mins = String(Math.floor((elapsedSec % 3600) / 60)).padStart(2, '0');
+      const secs = String(elapsedSec % 60).padStart(2, '0');
+      document.getElementById('uptime-counter').textContent = `${hrs}:${mins}:${secs}`;
+
+      // Packet count & speed jitter
+      packetCount += Math.floor(180 + Math.random() * 640);
+      document.getElementById('packet-count').textContent = packetCount.toLocaleString();
+      const tbps = (4.1 + Math.random() * 2.4).toFixed(2);
+      document.getElementById('net-speed').textContent = `${tbps} TB/s`;
+
+      // Subtle firewall fluctuations
+      const f1 = 92 + Math.floor(Math.random() * 8);
+      const f2 = 84 + Math.floor(Math.random() * 12);
+      document.getElementById('fw-1').style.width = f1 + '%';
+      document.getElementById('fw-1-txt').textContent = f1 + '%';
+      document.getElementById('fw-2').style.width = f2 + '%';
+      document.getElementById('fw-2-txt').textContent = f2 + '%';
+    }, 250);
+
+    // Background log ticker
+    setInterval(() => {
+      if (!systemActive) return;
+      const item = SYSTEM_LOGS_POOL[Math.floor(Math.random() * SYSTEM_LOGS_POOL.length)];
+      pushSystemLog(item.type, item.text);
+      document.getElementById('pid-counter').textContent = 4000 + Math.floor(Math.random() * 999);
+    }, 2100);
+
+    /**
+     * =========================================================================
+     * TOOLBAR BUTTON ACTIONS & KEYBOARD LISTENERS
+     * =========================================================================
+     */
+    // Global physical keyboard listener
+    window.addEventListener('keydown', (e) => {
+      if (!systemActive) return;
+      if (accessOverlay.classList.contains('active')) {
+        accessOverlay.classList.remove('active', 'breach-mode');
+        document.body.classList.remove('red-alert', 'glitch-active');
+        return;
+      }
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      e.preventDefault();
+      const burst = e.key === 'Enter' ? 14 : (e.key === ' ' ? 8 : 5);
+      advanceHackerCode(burst, e.key);
+    });
+
+    // Tapping center terminal also types code (great for mobile/tablet)
+    codeTerminal.addEventListener('click', () => {
+      if (!systemActive) return;
+      advanceHackerCode(7, '*');
+    });
+
+    // RUN SIMULATION button: automatic rapid typing burst + dramatic finale
+    document.getElementById('btn-run-sim').addEventListener('click', () => {
+      if (!systemActive) return;
+      if (simInterval) {
+        clearInterval(simInterval);
+        simInterval = null;
+        return;
+      }
+      triggerEventBanner('AUTO-EXECUTION SEQUENCE ENGAGED', false);
+      pushSystemLog('cy', 'SIMULATION: Automated neural override initiated.');
+      let ticks = 0;
+      simInterval = setInterval(() => {
+        advanceHackerCode(9, 'AUTO');
+        ticks++;
+        if (ticks === 18) triggerEventBanner('BYPASSING QUANTUM FIREWALL...', false);
+        if (ticks >= 36) {
+          clearInterval(simInterval);
+          simInterval = null;
+          triggerBreachSimulation();
+        }
+      }, 65);
+    });
+
+    // INITIATE SCAN button
+    document.getElementById('btn-scan').addEventListener('click', () => {
+      if (!systemActive) return;
+      audio.playScanSweep();
+      triggerEventBanner('DEEP SECTOR SCAN INITIATED', false);
+      pushSystemLog('cy', 'SCANNER: Sweeping global relay topology...');
+      if (scanInterval) clearInterval(scanInterval);
+      scanProgress = 0;
+      const sectors = ['0x004F_MEM_GRID', '0x19A2_SAT_LINK', '0x88C0_CORE_VAULT', '0xFF10_ROOT_NODE'];
+      scanInterval = setInterval(() => {
+        scanProgress += 4;
+        if (scanProgress > 100) scanProgress = 100;
+        document.getElementById('scan-bar-fill').style.width = scanProgress + '%';
+        document.getElementById('scan-status-pct').textContent = scanProgress + '%';
+        document.getElementById('scan-sector-label').textContent =
+          'SECTOR: ' + sectors[Math.min(3, Math.floor(scanProgress / 26))];
+
+        if (scanProgress >= 100) {
+          clearInterval(scanInterval);
+          scanInterval = null;
+          triggerEventBanner('SYSTEM SECURED // 0 VULNERABILITIES', false);
+          pushSystemLog('ok', 'SCAN_COMPLETE: All 12 global relay nodes verified.');
+        }
+      }, 60);
+    });
+
+    // CLEAR TERMINAL button
+    document.getElementById('btn-clear').addEventListener('click', () => {
+      if (!systemActive) return;
+      audio.playBeep(620, 0.08);
+      codeOutput.innerHTML = '';
+      typedBuffer = '';
+      typedBufferPreview.textContent = '_BUFFER_CLEARED';
+      pushSystemLog('warn', 'CONSOLE: Primary terminal buffer purged.');
+    });
+
+    // RESET SYSTEM button
+    document.getElementById('btn-reset').addEventListener('click', resetSystem);
+
+    // SFX Toggle
+    const btnSfx = document.getElementById('btn-sfx');
+    btnSfx.addEventListener('click', () => {
+      audio.sfxEnabled = !audio.sfxEnabled;
+      btnSfx.textContent = audio.sfxEnabled ? 'SFX: ON' : 'SFX: OFF';
+      btnSfx.classList.toggle('active-toggle', audio.sfxEnabled);
+      if (audio.sfxEnabled) audio.playBeep(880, 0.07);
+    });
+
+    // Ambience Toggle
+    const btnAmbience = document.getElementById('btn-ambience');
+    btnAmbience.addEventListener('click', () => {
+      const isOn = audio.toggleAmbience();
+      btnAmbience.textContent = isOn ? 'AMBIENCE: ON' : 'AMBIENCE: OFF';
+      btnAmbience.classList.toggle('active-toggle', isOn);
+    });
+
+    // Mobile Virtual Keyboard Toggle
+    const virtualKeyboard = document.getElementById('virtual-keyboard');
+    document.getElementById('btn-mobile-kb').addEventListener('click', () => {
+      virtualKeyboard.classList.toggle('visible');
+    });
+
+    virtualKeyboard.addEventListener('click', (e) => {
+      const keyEl = e.target.closest('.vk-key');
+      if (!keyEl) return;
+      const action = keyEl.dataset.action;
+      if (action === 'close') {
+        virtualKeyboard.classList.remove('visible');
+      } else if (action === 'override') {
+        triggerBreachSimulation();
+      } else if (keyEl.dataset.k) {
+        advanceHackerCode(7, keyEl.dataset.k);
+      }
+    });
+
+    // Fullscreen Toggle
+    document.getElementById('btn-fullscreen').addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    });
+
+    /**
+     * =========================================================================
+     * CANVAS 1: NETWORK ACTIVITY LIVE WAVEFORM OSCILLOSCOPE
+     * =========================================================================
+     */
+    const netCanvas = document.getElementById('network-canvas');
+    const netCtx = netCanvas.getContext('2d');
+    const wavePoints = new Array(48).fill(0.5);
+
+    function resizeNetCanvas() {
+      const rect = netCanvas.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        netCanvas.width = rect.width * window.devicePixelRatio;
+        netCanvas.height = rect.height * window.devicePixelRatio;
+      }
+    }
+    window.addEventListener('resize', resizeNetCanvas);
+
+    let waveTick = 0;
+    function renderNetworkWave() {
+      waveTick++;
+      if (waveTick % 3 === 0) {
+        const activityBoost = keystrokeCount > 0 ? 0.35 : 0.18;
+        const nextVal = 0.5 + (Math.random() - 0.5) * (0.45 + activityBoost);
+        wavePoints.push(Math.max(0.1, Math.min(0.9, nextVal)));
+        wavePoints.shift();
+      }
+
+      const w = netCanvas.width;
+      const h = netCanvas.height;
+      netCtx.clearRect(0, 0, w, h);
+
+      // Subtle grid
+      netCtx.strokeStyle = 'rgba(0, 255, 102, 0.1)';
+      netCtx.lineWidth = 1;
+      netCtx.beginPath();
+      netCtx.moveTo(0, h * 0.5);
+      netCtx.lineTo(w, h * 0.5);
+      netCtx.stroke();
+
+      // Waveform line
+      netCtx.strokeStyle = '#00ff66';
+      netCtx.lineWidth = 2;
+      netCtx.shadowColor = '#00ff66';
+      netCtx.shadowBlur = 8;
+      netCtx.beginPath();
+      wavePoints.forEach((val, idx) => {
+        const x = (idx / (wavePoints.length - 1)) * w;
+        const y = val * h;
+        if (idx === 0) netCtx.moveTo(x, y);
+        else netCtx.lineTo(x, y);
+      });
+      netCtx.stroke();
+      netCtx.shadowBlur = 0;
+
+      requestAnimationFrame(renderNetworkWave);
+    }
+
+    /**
+     * =========================================================================
+     * CANVAS 2: ANIMATED GLOBAL WORLD MAP, NODES, ARCS & RADAR SWEEP
+     * =========================================================================
+     */
+    const mapCanvas = document.getElementById('world-map-canvas');
+    const mapCtx = mapCanvas.getContext('2d');
+
+    function resizeMapCanvas() {
+      const rect = mapCanvas.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        mapCanvas.width = rect.width * window.devicePixelRatio;
+        mapCanvas.height = rect.height * window.devicePixelRatio;
+      }
+    }
+    window.addEventListener('resize', resizeMapCanvas);
+
+    // Stylized simplified continent polygons (normalized 0..1 coordinates)
+    const CONTINENTS = [
+      // North America
+      [[0.11,0.22],[0.22,0.18],[0.29,0.26],[0.25,0.42],[0.21,0.48],[0.16,0.38]],
+      // South America
+      [[0.26,0.54],[0.33,0.58],[0.35,0.72],[0.29,0.88],[0.26,0.75]],
+      // Europe
+      [[0.45,0.20],[0.56,0.17],[0.58,0.32],[0.47,0.35],[0.44,0.28]],
+      // Africa
+      [[0.46,0.39],[0.57,0.40],[0.60,0.58],[0.53,0.78],[0.48,0.62],[0.44,0.48]],
+      // Asia
+      [[0.59,0.18],[0.82,0.19],[0.86,0.36],[0.76,0.50],[0.67,0.52],[0.61,0.38]],
+      // Australia
+      [[0.77,0.62],[0.87,0.62],[0.88,0.77],[0.78,0.78]]
+    ];
+
+    const CYBER_NODES = [
+      { name: 'NEW YORK', x: 0.25, y: 0.32 },
+      { name: 'REYKJAVIK', x: 0.41, y: 0.18 },
+      { name: 'BERLIN', x: 0.51, y: 0.26 },
+      { name: 'MUMBAI', x: 0.67, y: 0.46 },
+      { name: 'SINGAPORE', x: 0.74, y: 0.54 },
+      { name: 'TOKYO', x: 0.84, y: 0.34 },
+      { name: 'SYDNEY', x: 0.85, y: 0.73 },
+      { name: 'SAO PAULO', x: 0.32, y: 0.70 },
+      { name: 'JOHANNESBURG', x: 0.54, y: 0.73 }
+    ];
+
+    const DATA_ARCS = [
+      { from: 0, to: 2, progress: 0.1, speed: 0.008 },
+      { from: 2, to: 3, progress: 0.4, speed: 0.009 },
+      { from: 3, to: 5, progress: 0.7, speed: 0.007 },
+      { from: 5, to: 0, progress: 0.2, speed: 0.006 },
+      { from: 1, to: 3, progress: 0.5, speed: 0.008 },
+      { from: 3, to: 4, progress: 0.8, speed: 0.011 },
+      { from: 4, to: 6, progress: 0.3, speed: 0.009 },
+      { from: 7, to: 8, progress: 0.6, speed: 0.007 }
+    ];
+
+    let radarAngle = 0;
+
+    function renderWorldMap() {
+      const w = mapCanvas.width;
+      const h = mapCanvas.height;
+      mapCtx.clearRect(0, 0, w, h);
+
+      // 1. Lat/Lon Grid Lines
+      mapCtx.strokeStyle = 'rgba(0, 240, 255, 0.07)';
+      mapCtx.lineWidth = 1;
+      for (let gx = 1; gx < 12; gx++) {
+        mapCtx.beginPath();
+        mapCtx.moveTo((gx / 12) * w, 0);
+        mapCtx.lineTo((gx / 12) * w, h);
+        mapCtx.stroke();
+      }
+      for (let gy = 1; gy < 6; gy++) {
+        mapCtx.beginPath();
+        mapCtx.moveTo(0, (gy / 6) * h);
+        mapCtx.lineTo(w, (gy / 6) * h);
+        mapCtx.stroke();
+      }
+
+      // 2. Stylized Continents
+      mapCtx.fillStyle = 'rgba(0, 255, 102, 0.08)';
+      mapCtx.strokeStyle = 'rgba(0, 255, 102, 0.32)';
+      mapCtx.lineWidth = 1.2;
+      CONTINENTS.forEach(poly => {
+        mapCtx.beginPath();
+        poly.forEach(([nx, ny], idx) => {
+          if (idx === 0) mapCtx.moveTo(nx * w, ny * h);
+          else mapCtx.lineTo(nx * w, ny * h);
+        });
+        mapCtx.closePath();
+        mapCtx.fill();
+        mapCtx.stroke();
+      });
+
+      // 3. Sweeping Radar Scanner centered on Mumbai/Eurasia Hub
+      const radarX = w * 0.67;
+      const radarY = h * 0.46;
+      const maxRadius = Math.max(w, h) * 0.32;
+      radarAngle += 0.025;
+
+      const grad = mapCtx.createRadialGradient(radarX, radarY, 4, radarX, radarY, maxRadius);
+      grad.addColorStop(0, 'rgba(0, 240, 255, 0.24)');
+      grad.addColorStop(1, 'rgba(0, 240, 255, 0)');
+
+      mapCtx.fillStyle = grad;
+      mapCtx.beginPath();
+      mapCtx.moveTo(radarX, radarY);
+      mapCtx.arc(radarX, radarY, maxRadius, radarAngle - 0.55, radarAngle);
+      mapCtx.closePath();
+      mapCtx.fill();
+
+      // Concentric radar rings
+      mapCtx.strokeStyle = 'rgba(0, 240, 255, 0.14)';
+      [0.35, 0.7, 1].forEach(r => {
+        mapCtx.beginPath();
+        mapCtx.arc(radarX, radarY, maxRadius * r, 0, Math.PI * 2);
+        mapCtx.stroke();
+      });
+
+      // 4. Animated Bezier Data Arcs & Travelling Packets
+      DATA_ARCS.forEach(arc => {
+        const a = CYBER_NODES[arc.from];
+        const b = CYBER_NODES[arc.to];
+        const x1 = a.x * w, y1 = a.y * h;
+        const x2 = b.x * w, y2 = b.y * h;
+        const cx = (x1 + x2) / 2;
+        const cy = Math.min(y1, y2) - h * 0.16;
+
+        mapCtx.strokeStyle = 'rgba(0, 240, 255, 0.24)';
+        mapCtx.lineWidth = 1.2;
+        mapCtx.beginPath();
+        mapCtx.moveTo(x1, y1);
+        mapCtx.quadraticCurveTo(cx, cy, x2, y2);
+        mapCtx.stroke();
+
+        // Packet dot along quadratic curve
+        arc.progress += arc.speed;
+        if (arc.progress > 1) arc.progress = 0;
+        const t = arc.progress;
+        const px = (1 - t) * (1 - t) * x1 + 2 * (1 - t) * t * cx + t * t * x2;
+        const py = (1 - t) * (1 - t) * y1 + 2 * (1 - t) * t * cy + t * t * y2;
+
+        mapCtx.fillStyle = '#00ff66';
+        mapCtx.shadowColor = '#00ff66';
+        mapCtx.shadowBlur = 8;
+        mapCtx.beginPath();
+        mapCtx.arc(px, py, 2.8, 0, Math.PI * 2);
+        mapCtx.fill();
+        mapCtx.shadowBlur = 0;
+      });
+
+      // 5. Glowing City Nodes & Labels
+      const pulse = (Math.sin(Date.now() * 0.006) + 1) * 0.5;
+      CYBER_NODES.forEach((node, idx) => {
+        const nx = node.x * w;
+        const ny = node.y * h;
+        const isAlertNode = idx === 3 || idx === 5;
+
+        mapCtx.fillStyle = isAlertNode ? '#00f0ff' : '#00ff66';
+        mapCtx.beginPath();
+        mapCtx.arc(nx, ny, 3.2, 0, Math.PI * 2);
+        mapCtx.fill();
+
+        mapCtx.strokeStyle = isAlertNode ? 'rgba(0, 240, 255, 0.55)' : 'rgba(0, 255, 102, 0.55)';
+        mapCtx.lineWidth = 1;
+        mapCtx.beginPath();
+        mapCtx.arc(nx, ny, 4 + pulse * 5, 0, Math.PI * 2);
+        mapCtx.stroke();
+
+        mapCtx.fillStyle = 'rgba(200, 255, 230, 0.78)';
+        mapCtx.font = `${Math.max(9, Math.round(w * 0.0085))}px JetBrains Mono, monospace`;
+        mapCtx.fillText(node.name, nx + 7, ny + 3);
+      });
+
+      requestAnimationFrame(renderWorldMap);
+    }
+
+    window.addEventListener('load', () => {
+      resizeNetCanvas();
+      resizeMapCanvas();
+      renderNetworkWave();
+      renderWorldMap();
+    });
+  </script>
+</body>
+</html>
